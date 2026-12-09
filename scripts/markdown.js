@@ -7,7 +7,8 @@ function escapeHtml(text) {
   return String(text)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 function escapeAttr(text) {
@@ -21,31 +22,43 @@ function isSafeUrl(url) {
   return !/^(javascript|vbscript|data):/.test(compact);
 }
 
+function renderEmphasis(s) {
+  s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/__(.+?)__/g, '<strong>$1</strong>');
+  s = s.replace(/\*(?!\s)(.+?)(?<!\s)\*/g, '<em>$1</em>');
+  s = s.replace(/(^|[^\w])_(?!\s)(.+?)(?<!\s)_(?!\w)/g, '$1<em>$2</em>');
+  return s;
+}
+
 function renderInline(text) {
   const codes = [];
+  const links = [];
+  // 자리표시자 문자(\u0000, \u0001)를 입력에서 먼저 지워 위조를 막는다.
   // 인라인 코드를 먼저 빼 두어 안쪽 문법이 변환되지 않게 한다.
-  let s = text.replace(/`([^`\n]+)`/g, (_, code) => {
+  let s = String(text).replace(/[\u0000\u0001]/g, '').replace(/`([^`\n]+)`/g, (_, code) => {
     codes.push('<code>' + escapeHtml(code) + '</code>');
     return '\u0000' + (codes.length - 1) + '\u0000';
   });
   s = escapeHtml(s);
 
+  // 링크도 자리표시자로 빼 두어 href 안이 강조 처리로 바뀌지 않게 한다.
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => {
-    // escapeHtml을 이미 거쳤으므로 &amp; 등은 그대로 두고 따옴표만 바꾼다.
-    const raw = url.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+    // 주소에 코드 자리표시자가 있으면 링크를 만들지 않는다.
+    if (url.includes('\u0000')) return label;
+    // escapeHtml을 이미 거쳤으므로 안전 검사에만 원문으로 되돌려 쓴다.
+    const raw = url.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
     if (!isSafeUrl(raw)) return label;
-    return '<a href="' + url.replace(/"/g, '&quot;') + '">' + label + '</a>';
+    links.push('<a href="' + url + '">' + renderEmphasis(label) + '</a>');
+    return '\u0001' + (links.length - 1) + '\u0001';
   });
 
-  s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  s = s.replace(/__(.+?)__/g, '<strong>$1</strong>');
-  s = s.replace(/\*(?!\s)(.+?)(?<!\s)\*/g, '<em>$1</em>');
-  s = s.replace(/(^|[^\w])_(?!\s)(.+?)(?<!\s)_(?!\w)/g, '$1<em>$2</em>');
+  s = renderEmphasis(s);
 
+  s = s.replace(/\u0001(\d+)\u0001/g, (_, i) => links[Number(i)]);
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => codes[Number(i)]);
 }
 
-const RE_HEADING = /^(#{1,3})\s+(.*?)\s*#*\s*$/;
+const RE_HEADING = /^(#{1,3})\s+(.*)$/;
 const RE_FENCE = /^```(.*)$/;
 const RE_QUOTE = /^>\s?(.*)$/;
 const RE_UL = /^[-*+]\s+(.*)$/;
@@ -80,7 +93,9 @@ function toHtml(markdown) {
     const heading = line.match(RE_HEADING);
     if (heading) {
       const level = heading[1].length;
-      out.push('<h' + level + '>' + renderInline(heading[2]) + '</h' + level + '>');
+      // 닫는 # 장식("## 제목 ##")만 지운다. "C#"은 앞에 공백이 없어 남는다.
+      const title = heading[2].trim().replace(/\s#+$/, '').trim();
+      out.push('<h' + level + '>' + renderInline(title) + '</h' + level + '>');
       i++;
       continue;
     }

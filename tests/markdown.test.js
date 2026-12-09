@@ -37,6 +37,39 @@ test('링크 주소의 따옴표는 이스케이프된다', () => {
   assert.ok(!html.includes('"onmouseover'));
 });
 
+test('인라인 코드가 링크 주소로 들어가도 속성이 깨지지 않는다', () => {
+  const html = toHtml('[x](`"onmouseover=alert(1)//`)');
+  assert.ok(!html.includes('<a'));
+  assert.ok(!html.includes('href'));
+  assert.ok(!html.includes('<code>"'));
+});
+
+test('큰따옴표는 &quot;로 이스케이프된다', () => {
+  assert.strictEqual(toHtml('a "b"'), '<p>a &quot;b&quot;</p>');
+});
+
+test('링크 주소 안은 강조 문법으로 바뀌지 않고 라벨은 바뀐다', () => {
+  assert.strictEqual(
+    toHtml('[a](https://example.com/_x_)'),
+    '<p><a href="https://example.com/_x_">a</a></p>'
+  );
+  assert.strictEqual(
+    toHtml('[**굵게**](https://example.com/*y*)'),
+    '<p><a href="https://example.com/*y*"><strong>굵게</strong></a></p>'
+  );
+});
+
+test('제목: 긴 공백 입력이 빠르게 끝난다', () => {
+  const start = Date.now();
+  toHtml('# a' + ' '.repeat(3000) + 'b');
+  assert.ok(Date.now() - start < 200);
+});
+
+test('제목: 끝의 # 처리', () => {
+  assert.strictEqual(toHtml('# C#'), '<h1>C#</h1>');
+  assert.strictEqual(toHtml('## 제목 ##'), '<h2>제목</h2>');
+});
+
 test('순서 없는 목록', () => {
   assert.strictEqual(toHtml('- 가\n- 나'), '<ul><li>가</li><li>나</li></ul>');
   assert.strictEqual(toHtml('* 가\n* 나'), '<ul><li>가</li><li>나</li></ul>');

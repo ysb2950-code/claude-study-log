@@ -2,3 +2,6 @@
 .haku/drafts/
 
 node_modules/
+
+# 빌드 결과물은 배포 때 다시 만든다
+dist/

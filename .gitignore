@@ -1,0 +1,4 @@
+# haku 로컬 초안(목표 요약 등)은 올리지 않는다
+.haku/drafts/
+
+node_modules/

@@ -1,0 +1,9 @@
+{
+  "name": "claude-study-log",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Claude 활용과 AI 공부 리뷰를 모은 개인 웹사이트",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

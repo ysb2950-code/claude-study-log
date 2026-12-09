@@ -37,6 +37,15 @@ function writeFile(file, text) {
   fs.writeFileSync(file, text, 'utf8');
 }
 
+// YYYY-MM-DD이면서 실제 있는 날짜인지 확인한다.
+function isValidDate(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
+  if (!m) return false;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+}
+
 function readPosts(postsDir) {
   if (!fs.existsSync(postsDir)) return [];
   return fs.readdirSync(postsDir)
@@ -44,10 +53,13 @@ function readPosts(postsDir) {
     .map((name) => {
       const slug = name.slice(0, -3);
       const { data, body } = parseFrontMatter(fs.readFileSync(path.join(postsDir, name), 'utf8'));
+      if (!isValidDate(data.date)) {
+        throw new Error('글 머리말의 date가 YYYY-MM-DD 형식의 실제 날짜가 아닙니다: ' + name + ' (date: "' + (data.date === undefined ? '' : data.date) + '")');
+      }
       return {
         slug,
         title: data.title || slug,
-        date: data.date || '',
+        date: data.date,
         summary: data.summary || '',
         body,
       };

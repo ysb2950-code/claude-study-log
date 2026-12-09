@@ -79,6 +79,28 @@ test('글 목록은 최신순이고 제목, 날짜, 요약, 링크가 있다', (
   assert.ok(list.includes('옛 글 &lt;b&gt;'));
 });
 
+test('잘못된 date는 파일명과 값이 담긴 오류로 빌드를 실패시킨다', () => {
+  for (const value of ['2026-1-5', '2026-02-30', '']) {
+    const root = makeRoot();
+    fs.writeFileSync(path.join(root, 'content', 'posts', 'bad.md'), '---\ntitle: 나쁜 글\ndate: ' + value + '\nsummary: x\n---\n\n본문');
+    assert.throws(
+      () => build({ root, outDir: path.join(tmp(), 'dist'), base: '/' }),
+      (err) => err.message.includes('bad.md') && err.message.includes('date: "' + value + '"')
+    );
+  }
+});
+
+test('올바른 날짜들은 최신순으로 정렬된다', () => {
+  const root = makeRoot();
+  fs.writeFileSync(path.join(root, 'content', 'posts', 'a.md'), '---\ntitle: A글\ndate: 2026-01-05\nsummary: a\n---\n\n본문');
+  fs.writeFileSync(path.join(root, 'content', 'posts', 'b.md'), '---\ntitle: B글\ndate: 2026-01-10\nsummary: b\n---\n\n본문');
+  const out = path.join(tmp(), 'dist');
+  build({ root, outDir: out, base: '/' });
+  const list = fs.readFileSync(path.join(out, 'posts', 'index.html'), 'utf8');
+  assert.ok(list.indexOf('posts/b/') < list.indexOf('posts/a/'));
+  assert.ok(list.indexOf('posts/a/') < list.indexOf('posts/old/'));
+});
+
 test('빌드는 지정한 outDir만 비우고 다시 만든다', () => {
   const root = makeRoot();
   const out = path.join(tmp(), 'dist');

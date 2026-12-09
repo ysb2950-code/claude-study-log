@@ -1,0 +1,186 @@
+/* 글 읽기에 집중한 공통 스타일. 색은 사용자 지정 속성(토큰)으로만 쓴다. */
+:root {
+  --bg: #ffffff;
+  --surface: #f4f5f7;
+  --text: #1f2328;
+  --text-muted: #57606a;
+  --link: #0b57d0;
+  --link-hover: #083d94;
+  --border: #d0d7de;
+  --focus: #0b57d0;
+
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+
+  /* 글자 크기 단계 */
+  --fs-sm: 0.875rem;
+  --fs-base: 1.0625rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 2rem;
+
+  /* 간격 단계(4/8 배수) */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 1rem;
+  --sp-4: 1.5rem;
+  --sp-5: 2rem;
+  --sp-6: 3rem;
+
+  --measure: 70ch;
+  --gutter: var(--sp-3);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121417;
+    --surface: #1c2026;
+    --text: #e6e8eb;
+    --text-muted: #a8b0ba;
+    --link: #8ab4f8;
+    --link-hover: #b5d0fb;
+    --border: #3a414a;
+    --focus: #8ab4f8;
+  }
+}
+
+@media (min-width: 768px) {
+  :root { --gutter: var(--sp-5); }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: 1.75;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.container {
+  width: 100%;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+main {
+  flex: 1;
+  padding-block: var(--sp-5) var(--sp-6);
+}
+
+h1, h2, h3, h4 {
+  line-height: 1.35;
+  font-weight: 700;
+  text-wrap: balance;
+}
+h1 { font-size: var(--fs-2xl); margin: 0 0 var(--sp-4); }
+h2 { font-size: var(--fs-xl); margin: var(--sp-5) 0 var(--sp-3); }
+h3 { font-size: var(--fs-lg); margin: var(--sp-4) 0 var(--sp-2); }
+
+p, ul, ol, pre, blockquote { margin: 0 0 var(--sp-3); }
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  transition: color 0.15s ease;
+}
+a:hover { color: var(--link-hover); }
+a:focus-visible,
+.skip-link:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+img { max-width: 100%; height: auto; }
+
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Consolas, "D2Coding", monospace;
+  font-size: 0.9em;
+  word-break: normal;
+}
+code { background: var(--surface); padding: 0.1em 0.35em; border-radius: 6px; }
+pre {
+  background: var(--surface);
+  padding: var(--sp-3);
+  border-radius: 12px;
+  overflow-x: auto;
+}
+pre code { background: none; padding: 0; }
+
+blockquote {
+  padding-left: var(--sp-3);
+  border-left: 4px solid var(--border);
+  color: var(--text-muted);
+}
+
+hr { border: 0; border-top: 1px solid var(--border); margin: var(--sp-5) 0; }
+
+.skip-link {
+  position: absolute;
+  left: var(--sp-2);
+  top: -4rem;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--bg);
+  color: var(--link);
+  z-index: 100;
+}
+.skip-link:focus { top: var(--sp-2); }
+
+.site-header {
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+  padding-block: var(--sp-3);
+}
+.site-name {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+}
+.site-name:hover { color: var(--link); }
+.site-header nav { display: flex; gap: var(--sp-4); }
+.site-header nav a {
+  display: inline-block;
+  padding-block: var(--sp-2);
+  min-height: 24px;
+  text-decoration: none;
+}
+.site-header nav a:hover { text-decoration: underline; }
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding-block: var(--sp-4);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.site-footer p { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
